@@ -167,6 +167,30 @@ section.band { padding-block: var(--section); }
 @media (hover: none) { .qa { display: none; } }
 .meta .c { font-size: 14px; color: var(--ink-2); }
 
+/* Product page rail: "You may also like" / "Recently viewed", edge-to-edge tiles that scroll sideways */
+.rail { padding-top: clamp(48px, 6vw, 88px); padding-bottom: clamp(40px, 5vw, 72px); border-top: 1px solid var(--rule); }
+.rail-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: clamp(16px, 2vw, 24px); }
+.rail-tabs { display: flex; flex-wrap: wrap; gap: 4px clamp(18px, 2.4vw, 32px); }
+.rail-tabs button { background: none; border: 0; padding: 6px 0; cursor: pointer; font: 600 clamp(22px, 2.6vw, 34px)/1.05 var(--sans); letter-spacing: -.035em; color: var(--ink-2); transition: color .2s ease; }
+.rail-tabs button:hover { color: var(--ink); }
+.rail-tabs button[aria-selected="true"] { color: var(--ink); }
+.rail-tabs button[aria-selected="true"]::after { content: ""; display: inline-block; width: 6px; height: 6px; margin-left: 4px; border-radius: 50%; background: currentColor; vertical-align: super; }
+.rail-nav { display: flex; gap: 2px; margin-right: -10px; }
+.rail-nav .iconbtn:disabled { opacity: .3; cursor: default; }
+.rail-track { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 6px) / 4); gap: 2px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scrollbar-width: none; }
+.rail-track::-webkit-scrollbar { display: none; }
+.rail-track[hidden] { display: none; }
+.rail-track .card-wrap { scroll-snap-align: start; }
+.rail-track .card { gap: 10px; }
+.rail-track .meta, .rail-track .sw { padding-inline: clamp(10px, 1.2vw, 16px); }
+@media (max-width: 989px) { .rail-track { grid-auto-columns: calc((100% - 2px) / 2.3); } }
+@media (max-width: 599px) { .rail-track { grid-auto-columns: 72%; } }
+.sw { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.sw a { position: relative; display: block; width: 26px; height: 26px; background: var(--concrete); border-bottom: 2px solid transparent; }
+.sw a[aria-current="true"] { border-bottom-color: var(--ink); }
+.sw a:hover { border-bottom-color: var(--ink-2); }
+.sw img { position: absolute; inset: 2px; width: calc(100% - 4px); height: calc(100% - 4px); object-fit: contain; }
+
 /* Size pills */
 fieldset.sizes { border: 0; padding: 0; margin: 0; }
 fieldset.sizes legend { font-weight: 500; font-size: 14px; padding: 0; margin-bottom: 10px; display: flex; gap: 16px; align-items: baseline; }
@@ -401,6 +425,8 @@ main { animation: in .45s var(--ease); }
   <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.5 5.5 4h13L20 9.5M4 9.5V20h16V9.5M4 9.5h16"/><path d="M10 20v-5h4v5"/></symbol>
   <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l1.5-2h7L17 8h3v11H4V8Z"/><circle cx="12" cy="13" r="3.3"/></symbol>
   <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></symbol>
+  <symbol id="i-chev-l" viewBox="0 0 24 24"><path d="m14.5 6-6 6 6 6"/></symbol>
+  <symbol id="i-chev-r" viewBox="0 0 24 24"><path d="m9.5 6 6 6-6 6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
   <symbol id="i-ig" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4.5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.8" cy="7.2" r=".6"/></symbol>
   <symbol id="i-tt" viewBox="0 0 24 24"><path d="M14 4v10.5a3.5 3.5 0 1 1-3.5-3.5"/><path d="M14 4c.4 2.6 2.2 4.3 5 4.5"/></symbol>
@@ -554,8 +580,10 @@ main { animation: in .45s var(--ease); }
     const second = p.alt ? '<img class="alt' + (p.altModel ? " model" : "") + '" src="img/' + p.alt + '.webp" alt="" loading="lazy" width="720" height="900">' : "";
     const qa = '<div class="qa" role="group" aria-label="Quick add ' + p.name + ', ' + p.color + '"><span class="qa-l">Quick add</span>' +
       p.sizes.map(sz => { const sold = p.sold.indexOf(sz) > -1; return '<button type="button" class="qa-s" data-qa="' + p.h + '" data-size="' + sz + '"' + (sold ? ' disabled aria-label="' + sz + ', sold out"' : '') + '>' + (sz === "One size" ? "Add" : sz) + '</button>'; }).join("") + '</div>';
+    const sibs = opts && opts.swatches ? P.filter(x => x.name === p.name) : [];
+    const sw = sibs.length > 1 ? '<div class="sw" role="group" aria-label="' + p.name + ' colours">' + sibs.map(x => '<a href="#p-' + x.h + '" aria-label="' + x.name + ', ' + x.color + '"' + (x.h === p.h ? ' aria-current="true"' : '') + '><img src="' + (x.model && x.alt && !x.altModel ? "img/" + x.alt + ".webp" : img(x.h)) + '" alt="" loading="lazy" width="60" height="60"></a>').join("") + '</div>' : "";
     return '<div class="card-wrap"' + (rev ? ' data-reveal="fade"' : '') + '><a class="card" href="#p-' + p.h + '"><div class="tile">' + first + second + '</div>' +
-      '<div class="meta"><p class="row"><span>' + p.name + '</span><span class="num">' + money(p.price) + '</span></p><p class="c">' + p.color + '</p></div></a>' + qa + '</div>';
+      '<div class="meta"><p class="row"><span>' + p.name + '</span><span class="num">' + money(p.price) + '</span></p><p class="c">' + p.color + '</p></div></a>' + sw + qa + '</div>';
   }
   function sizePicker(p, id) {
     const pills = p.sizes.map(s => {
@@ -673,6 +701,64 @@ main { animation: in .45s var(--ease); }
     });
   }
 
+  // Recently viewed (this browser only) and "You may also like" picks for the product page
+  const SEEN_KEY = "minds-recently-viewed";
+  function seenGet() { try { return (JSON.parse(localStorage.getItem(SEEN_KEY) || "[]") || []).filter(h => byH[h]); } catch (e) { return []; } }
+  function seenAdd(h) { try { const list = [h].concat(seenGet().filter(x => x !== h)).slice(0, 12); localStorage.setItem(SEEN_KEY, JSON.stringify(list)); } catch (e) {} }
+  const GOES_WITH = { Shorts: ["Tops", "Caps"], Pants: ["Tops", "Outerwear"], Tops: ["Shorts", "Pants"], Outerwear: ["Pants", "Tops"], Caps: ["Tops", "Shorts"] };
+  function recommend(p) {
+    const seenCats = seenGet().map(h => byH[h].cat), inBag = new Set(bag.map(l => l.h));
+    return P.filter(x => x.h !== p.h).map(x => {
+      let s = 0;
+      if (x.name === p.name) s += 5;                                      // the same piece in another colour
+      if (x.cat === p.cat) s += 3;                                        // more of what they're looking at
+      if ((GOES_WITH[p.cat] || []).indexOf(x.cat) > -1) s += 2;          // pieces that complete the look
+      const r = x.price / p.price; if (r > 0.7 && r < 1.45) s += 1.5;    // a similar price
+      if (x.date >= "2026-11-06") s += 1;                                 // new this season
+      s += Math.min(2, seenCats.filter(c => c === x.cat).length * 0.6);  // what they've been browsing
+      if (x.sold.length >= x.sizes.length) s -= 4;
+      if (inBag.has(x.h)) s -= 3;
+      return { x, s };
+    }).sort((a, b) => b.s - a.s || b.x.date.localeCompare(a.x.date)).slice(0, 10).map(o => o.x);
+  }
+  function rail(p) {
+    const recs = recommend(p), seen = seenGet().filter(h => h !== p.h).map(h => byH[h]);
+    const tab = (id, label, on) => '<button type="button" role="tab" id="railTab-' + id + '" aria-controls="rail-' + id + '" aria-selected="' + on + '" tabindex="' + (on ? 0 : -1) + '" data-rail-tab="' + id + '">' + label + '</button>';
+    const panel = (id, list, on) => '<div class="rail-track" id="rail-' + id + '" role="tabpanel" aria-labelledby="railTab-' + id + '"' + (on ? "" : " hidden") + '>' + list.map(x => card(x, { swatches: true })).join("") + '</div>';
+    return '<section class="rail" aria-labelledby="railTitle"><h2 id="railTitle" class="sr">More pieces for you</h2>' +
+      '<div class="wrap rail-head"><div class="rail-tabs" role="tablist" aria-label="More pieces">' + tab("rec", "You may also like", true) + (seen.length ? tab("seen", "Recently viewed", false) : "") + '</div>' +
+      '<div class="rail-nav"><button class="iconbtn" type="button" data-rail="prev" aria-label="Previous pieces">' + ico("chev-l") + '</button><button class="iconbtn" type="button" data-rail="next" aria-label="Next pieces">' + ico("chev-r") + '</button></div></div>' +
+      panel("rec", recs, true) + (seen.length ? panel("seen", seen, false) : "") +
+    '</section>';
+  }
+  // Rail arrows scroll the visible track a page at a time and disable at its ends; tabs switch tracks (arrow keys too)
+  function mountRail() {
+    const sec = main.querySelector(".rail");
+    if (!sec) return null;
+    const prev = sec.querySelector('[data-rail="prev"]'), next = sec.querySelector('[data-rail="next"]');
+    const track = () => sec.querySelector(".rail-track:not([hidden])");
+    const paint = () => { const t = track(); if (!t) return; prev.disabled = t.scrollLeft < 4; next.disabled = t.scrollLeft + t.clientWidth > t.scrollWidth - 4; };
+    const page = dir => { const t = track(); t.scrollBy({ left: dir * Math.max(240, t.clientWidth * 0.9), behavior: RM.matches ? "auto" : "smooth" }); };
+    const select = btn => {
+      sec.querySelectorAll('[role="tab"]').forEach(b => { const on = b === btn; b.setAttribute("aria-selected", on); b.tabIndex = on ? 0 : -1; document.getElementById(b.getAttribute("aria-controls")).hidden = !on; });
+      paint();
+    };
+    const onClick = e => {
+      const a = e.target.closest("[data-rail]"); if (a) { page(a.dataset.rail === "next" ? 1 : -1); return; }
+      const t = e.target.closest("[data-rail-tab]"); if (t) select(t);
+    };
+    const onKey = e => {
+      const t = e.target.closest('[role="tab"]'); if (!t || (e.key !== "ArrowRight" && e.key !== "ArrowLeft")) return;
+      const tabs = Array.prototype.slice.call(sec.querySelectorAll('[role="tab"]')), i = tabs.indexOf(t);
+      const n = tabs[(i + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length]; select(n); n.focus(); e.preventDefault();
+    };
+    sec.addEventListener("click", onClick); sec.addEventListener("keydown", onKey);
+    sec.querySelectorAll(".rail-track").forEach(t => t.addEventListener("scroll", paint, { passive: true }));
+    window.addEventListener("resize", paint);
+    paint();
+    return () => { sec.removeEventListener("click", onClick); sec.removeEventListener("keydown", onKey); window.removeEventListener("resize", paint); };
+  }
+
   function product(p) {
     const views = [{ src: img(p.h), model: p.model, alt: p.name + ", " + p.color + ", main view" }];
     if (p.alt) views.push({ src: "img/" + p.alt + ".webp", model: p.altModel, alt: p.name + ", " + p.color + (p.altModel ? ", on model" : ", product view") });
@@ -680,7 +766,6 @@ main { animation: in .45s var(--ease); }
     const thumbs = views.map((v, i) => '<button class="t tile" type="button" data-view="' + i + '" aria-label="Show view ' + (i + 1) + '" aria-current="' + (i === 0) + '"><img class="' + (v.model ? "model" : "") + '" src="' + v.src + '" alt="" loading="lazy"></button>');
     while (thumbs.length < 4) thumbs.push('<div class="t need">' + ico("camera") + '<span>' + need[thumbs.length - 1] + '<br>photo needed</span></div>');
     const desc = (DESC[p.h] || ["Designed by MINDS. Full product description goes here."]).map(t => "<p>" + t + "</p>").join("");
-    const related = P.filter(x => x.cat === p.cat && x.h !== p.h).slice(0, 4);
     return '<div class="wrap"><nav class="crumbs pdp-crumbs" aria-label="Breadcrumb"><a href="#home">Home</a><span aria-hidden="true">/</span><a href="#shop-' + p.cat.toLowerCase() + '">' + p.cat + '</a><span aria-hidden="true">/</span><span>' + p.name + '</span></nav>' +
       '<div class="pdp"><div class="gallery" id="gallery" data-views=\'' + JSON.stringify(views).replace(/'/g, "&#39;") + '\'>' +
         '<div class="main tile"><img id="mainImg" class="' + (views[0].model ? "model" : "") + '" src="' + views[0].src + '" alt="' + views[0].alt + '" width="900" height="900"></div>' +
@@ -697,7 +782,7 @@ main { animation: in .45s var(--ease); }
         '<details><summary>Shipping and returns' + ico("plus") + '</summary><div><p>Pick up at MINDS Orlando, or ship. Shipping is calculated at checkout.</p><p><a href="https://mindsstreet.com/policies/refund-policy">Read the return policy</a></p></div></details>' +
         '<details><summary>Try it on in Orlando' + ico("plus") + '</summary><div><p>MINDS Orlando, The Florida Mall. Mon to Sat 9am to 8pm · Sun 11am to 7pm.</p><p><a href="' + MAPS.fl + '">Get directions</a></p></div></details></div>' +
       '</form></div></div>' +
-      (related.length ? '<section class="band" style="border-top:1px solid var(--rule)" aria-labelledby="relTitle"><div class="wrap"><div class="sec-head"><h2 id="relTitle">More ' + p.cat.toLowerCase() + '</h2><a class="link" href="#shop-' + p.cat.toLowerCase() + '">Shop all ' + p.cat.toLowerCase() + ' ' + arrow() + '</a></div><div class="grid">' + related.map(card).join("") + '</div></div></section>' : "");
+      rail(p);
   }
 
   // Bag
@@ -990,7 +1075,7 @@ main { animation: in .45s var(--ease); }
     else if (!toProduct && fromProduct && savedY[key] != null) window.scrollTo(0, savedY[key]);
     else window.scrollTo(0, 0);
     document.body.classList.remove("hdr-hide");
-    const offs = [mountReveals(), mountFilm(), mountOpenPill(), mountStorePeek()].filter(Boolean);
+    const offs = [mountReveals(), mountFilm(), mountRail(), mountOpenPill(), mountStorePeek()].filter(Boolean);
     teardown = () => offs.forEach(f => f());
     Scroll.req();
     if (useVT) {
@@ -1009,6 +1094,7 @@ main { animation: in .45s var(--ease); }
       const vt = document.startViewTransition(swap);
       vt.finished.finally(() => { document.querySelectorAll("[style*='view-transition-name']").forEach(el => { el.style.viewTransitionName = ""; }); });
     } else swap();
+    if (toProduct) seenAdd(h.slice(2));
     lastProduct = toProduct ? h.slice(2) : (h.indexOf("p-") === 0 ? null : lastProduct);
     pendingMorph = null;
     renderedKey = key;

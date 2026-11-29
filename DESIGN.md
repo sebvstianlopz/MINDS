@@ -298,7 +298,7 @@ Scrims, photo fades and interface shadows are all drawn from one warm black, `rg
 - **Display Closer** (600, clamp(44px, 6.4vw, 96px), 0.95, -0.04em, max 13ch): the footer line "And the world will be yours." in `on-dark`.
 - **Headline** (600, clamp(44px, 6vw, 80px)): collection page titles.
 - **Headline Photo** (600, clamp(40px, 4.6vw, 68px), 0.95): headlines on full-bleed photo cards, with a faint 28px text shadow from `--shade` at 30%.
-- **Title** (600, clamp(36px, 4.4vw, 60px), 0.98, -0.035em): section heads on the bone page ("New arrivals", "More MINDS stores", "More shorts").
+- **Title** (600, clamp(36px, 4.4vw, 60px), 0.98, -0.035em): section heads on the bone page ("New arrivals", "More MINDS stores").
 - **Title Product** (600, clamp(36px, 3.8vw, 56px)): the PDP product name.
 - **Title Sheet** (600, 28 to 30px): dialog, bag and mobile-drawer headings and drawer links.
 - **Title List** (500, 24px, 1.1, -0.02em): city names in the store list.
@@ -410,6 +410,11 @@ The owner's MINDS campaign video (`prototype/media/minds-campaign.mp4`, re-encod
 - **Controls:** two compact white pills bottom-right (40px, `.btn.light`): Pause/Play and Sound on/off, both with `aria-pressed`. A visitor's Pause holds for the rest of the visit. Sound never starts without a tap.
 - **Reduced motion:** no autoplay; the poster shows until Play is pressed, and then it plays.
 
+### Product page rail
+Below every product: "You may also like" and, once the visitor has browsed other pieces, "Recently viewed" (kept in this browser's localStorage, newest first, up to 12). The two tab labels are 600 at clamp(22px, 2.6vw, 34px), `ink-2` when unselected and `ink` with a small superscript dot when selected (WAI-ARIA tabs, arrow keys switch). Chevron icon buttons at the right page the visible track and disable at its ends.
+- **Track:** edge-to-edge product cards on 2px hairlines that scroll sideways with snap points, showing 4 across on desktop, 2.3 on tablet and 1.4 on phones (the peek invites the swipe). Each card keeps Quick add and adds colour swatches: tiny concrete tiles holding the real cut-outs of the piece's other colourways (never guessed colour chips), with the current one underlined in ink.
+- **Picks (up to 10), scored:** the same piece in another colour (+5), the same category (+3), pieces that complete the look (+2: shorts with tops and caps, pants with tops and outerwear, tops with shorts and pants, outerwear with pants and tops, caps with tops and shorts), a similar price (+1.5), new this season (+1), the categories the visitor has been viewing (up to +2); fully sold-out pieces and pieces already in the bag drop down. It replaces the old "More <category>" grid.
+
 ### Footer
 A light footer on `bone-hi` with ink text and a `rule` hairline above it, matching the owner's reference. It opens with the Display Closer line in ink, then a `rule` hairline and four columns: a one-line description with social icons, Shop, Help and Contact (column heads in `ink-2`). A legal row in `ink-2` follows.
 
@@ -478,6 +483,7 @@ The owner chose "Design freely", so the prototype is not limited to Spotlight 13
 - **Ruled store list:** city rows with hairlines that draw in, tabular hours, an arrowed Directions link, the hover wipe and the cursor-following store photo. Multicolumn renders cards, not ruled rows.
 - **Name and price on one row:** native cards stack the price under the name.
 - **Campaign film:** a native Video section can autoplay muted and loop, but the on-screen-only playback, the sticky Pause, the sound pill and the phone crop to the centre need a custom section (a few lines of JS and CSS).
+- **Product page rail:** Shopify's native Product recommendations section gives related products but no tabs, no recently-viewed list, no sideways rail with arrows and no colourway swatches; the rail needs a custom section (Liquid plus about 80 lines of JS). The scoring can lean on Shopify's own recommendations API.
 - **Footer wordmark reveal:** the full-width MINDS wordmark SVG at the end of the footer, clipped by its box and raised with the scroll (a few lines of JS on the shared scroll engine). Needs the SVG as a theme asset or snippet and a custom footer section.
 - **Footer closer:** the large "And the world will be yours." line inside the footer. A Rich text section in the Bone Light scheme just above the footer is the nearest native workaround.
 - **Motion system:** the reveal observer, the shared scroll engine, the hero settle and copy rise, and the reduced-motion handling. A few hundred lines of vanilla JS loaded once in `theme.liquid`; sections then carry `data-reveal` attributes.
